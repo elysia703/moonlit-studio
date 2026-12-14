@@ -29,8 +29,8 @@ def build(config_dir):
                 line = first_line
             elif (name == "medium" and project_badge
                   and stanza in ("[nodejs]", "[custom.typescript]")
-                  and line.startswith("format = ") and "( [· Node " in line):
-                line = line.partition("( [· Node ")[0] + '"\n'
+                  and line.startswith("format = ") and "Node $" in line and "( [·" in line):
+                line = line.partition("( [·")[0] + '"\n'
             elif line.startswith("truncation_length = ") and stanza in ("[directory]", "[git_branch]"):
                 limit = depth if stanza == "[directory]" else branch
                 line = f"truncation_length = {limit}\n"

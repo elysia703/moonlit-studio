@@ -1,5 +1,27 @@
 # Validation record
 
+## v3.3 · Windows x64 · Starship 1.28.0
+
+- Thirteen Rust tests passed with `cargo test --manifest-path cli/Cargo.toml --locked`.
+  Fixtures cover all badge families, dependency priority, rule validation,
+  edits, nested Xcode source discovery and SwiftUI false positives.
+- Checked all 57 project and 15 language glyphs against the Regular Mono
+  fonts for JetBrainsMono, CaskaydiaCove, FiraCode and MesloLGS. All were
+  mapped and matched the advance of M in their font. The last three were
+  from the [Nerd Fonts 3.5.1 release](https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1).
+  These are font metrics and rendered samples, not four terminal installations.
+- Checked the colored prompts on Windows with PowerShell 7 (100, 64, 50
+  columns) and Git Bash. The 92-column examples retained the same visible
+  widths before and after color splitting in pwsh, bash and zsh output modes.
+- Actual PowerShell 7 renders at 100/64/50 columns showed SwiftUI in wide and
+  medium only. A UIKit fixture displayed Swift without SwiftUI. A bare Xcode
+  root matched via CLI, and via Starship after adding a .moonlit marker.
+- Git Bash displayed a custom Studio UI rule over React. The Windows CLI
+  retained React 19 and Spring Boot 4.1 on the original projects. Warm
+  React custom.moonlit module samples: 14, 20, 9, 7, 9 ms (median 9 ms).
+- Preview uses test projects and Zsh output mode for row three. No macOS,
+  Swift compiler, actual Xcode build or interactive Zsh session was tested.
+
 ## v3.2 · Windows x64 · Starship 1.28.0
 
 - Run `cargo test --manifest-path cli/Cargo.toml --locked`. Five tests cover

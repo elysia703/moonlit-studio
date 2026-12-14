@@ -1,4 +1,7 @@
 mod detect;
+mod inputs;
+mod rules;
+mod visual;
 
 use std::{
     collections::BTreeMap,
@@ -49,67 +52,41 @@ fn save(path: &Path, value: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn detect_project(dir: &Path, cache: Option<&Path>) -> (String, &'static str) {
-    let mut stamps = vec![];
-    for &name in detect::FILES {
-        if let Ok(m) = dir.join(name).symlink_metadata()
-            && m.is_file()
-            && m.len() <= 1024 * 1024
-        {
-            stamps.push((name, m.len(), m.modified().ok()));
-        }
-    }
+fn detect_project(
+    dir: &Path,
+    cache: Option<&Path>,
+    rules: &rules::Rules,
+    rules_key: u64,
+) -> (String, &'static str, Option<usize>) {
+    let stamps = inputs::snapshot(dir, rules);
     if stamps.is_empty() {
-        return (String::new(), "no manifest");
+        return (String::new(), "no manifest", None);
     }
-    let stamp = key((env!("CARGO_PKG_VERSION"), &stamps));
+    let stamp = key((env!("CARGO_PKG_VERSION"), rules_key, &stamps));
     let path = cache.map(|p| p.join(format!("{:016x}.json", key(dir))));
     if let Some(p) = &path
         && let Some(s) = read(p, 256)
-        && let Ok((saved, label)) = serde_json::from_str::<(u64, String)>(&s)
+        && let Ok((saved, label, index)) = serde_json::from_str::<(u64, String, Option<usize>)>(&s)
         && stamp == saved
-        && label
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '.'))
+        && (label.is_empty() || rules::safe_name(&label))
     {
-        return (label, "hit");
+        return (label, "hit", index);
     }
     let mut files = BTreeMap::new();
     for (name, _, _) in &stamps {
-        if let Some(text) = read(&dir.join(name), 1024 * 1024) {
-            files.insert(*name, text);
+        if let Some(text) = read(&dir.join(name), inputs::LIMIT) {
+            files.insert(name.as_str(), text);
         }
     }
-    let label = detect::identify(&files);
+    let (label, index) = rules.choose(&files, detect::identify(&files));
     if files.len() == stamps.len()
         && let Some(p) = path
-        && let Ok(value) = serde_json::to_string(&(stamp, &label))
+        && let Ok(value) = serde_json::to_string(&(stamp, &label, index))
         && save(&p, &value).is_ok()
     {
-        return (label, "miss");
+        return (label, "miss", index);
     }
-    (label, "uncached")
-}
-
-fn icon(label: &str) -> &str {
-    match label.split_whitespace().next().unwrap_or("") {
-        "React" => "",
-        "Vue" => "",
-        "Next.js" => "",
-        "Nuxt" => "",
-        "Angular" => "",
-        "Svelte" => "",
-        "Spring" => "",
-        "Maven" => "",
-        "Gradle" => "",
-        "Django" => "",
-        "FastAPI" => "",
-        "Flask" => "",
-        "Flutter" => "",
-        "Electron" => "",
-        "Tauri" => "",
-        _ => "",
-    }
+    (label, "uncached", index)
 }
 
 fn main() {
@@ -118,21 +95,58 @@ fn main() {
     match command.as_deref() {
         Some("--version") => println!("moonlit {}", env!("CARGO_PKG_VERSION")),
         Some("--help" | "-h") => {
-            println!("moonlit detect [--verbose]  Print one project badge for this directory")
+            println!(
+                "moonlit detect [--verbose]  Print one project badge for this directory\nmoonlit check  Validate user rules and styles\nmoonlit prompt [--color]  Format the badge for Starship"
+            )
         }
-        None | Some("detect" | "prompt") => {
+        None | Some("detect" | "prompt" | "check") => {
             let Ok(dir) = env::current_dir() else {
                 return;
             };
-            let (label, state) = detect_project(&dir, cache_dir().as_deref());
-            if args.next().as_deref() == Some("--verbose") {
+            let check = command.as_deref() == Some("check");
+            let flags: Vec<_> = args.collect();
+            let verbose = flags.iter().any(|v| v == "--verbose");
+            let ansi = flags.iter().any(|v| v == "--color") && env::var_os("NO_COLOR").is_none();
+            let path = rules::path();
+            let text = match path.as_deref() {
+                Some(p) if p.exists() => read(p, 65536),
+                _ => Some(String::new()),
+            };
+            let parsed = text
+                .as_deref()
+                .ok_or_else(|| "Cannot read rules (expected UTF-8, max 64 KiB)".to_string())
+                .and_then(rules::Rules::parse);
+            let rules = match parsed {
+                Ok(r) => r,
+                Err(e) => {
+                    if check || verbose {
+                        eprintln!("{e}");
+                    }
+                    if check {
+                        std::process::exit(1);
+                    }
+                    rules::Rules::default()
+                }
+            };
+            if check {
+                println!(
+                    "{} custom rules: {}",
+                    rules.rule.len(),
+                    path.unwrap_or_default().display()
+                );
+                return;
+            }
+            let (label, state, index) =
+                detect_project(&dir, cache_dir().as_deref(), &rules, key(text));
+            if verbose {
                 eprintln!("cache: {state}");
             }
             if !label.is_empty() {
                 if command.as_deref() == Some("prompt") {
-                    print!("{} ", icon(&label));
+                    println!("{}", visual::render(&label, &rules, index, ansi));
+                } else {
+                    println!("{label}");
                 }
-                println!("{label}");
             }
         }
         _ => {
@@ -144,3 +158,6 @@ fn main() {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod coverage;

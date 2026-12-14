@@ -14,7 +14,7 @@ fn starship_only_triggers_for_supported_manifests() {
     assert_eq!(triggers, detect::FILES);
 }
 
-fn check(file: &str, text: &str, expected: &str) {
+pub(super) fn check(file: &str, text: &str, expected: &str) {
     assert_eq!(
         detect::identify(&BTreeMap::from([(file, text.to_owned())])),
         expected,
@@ -122,19 +122,19 @@ fn cache_tracks_edits_additions_and_removals() {
     ));
     fs::create_dir(&dir).unwrap();
     let cache = dir.join("cache");
-    let run = || detect_project(&dir, Some(&cache));
+    let run = || detect_project(&dir, Some(&cache), &rules::Rules::default(), 0);
     assert_eq!(run().1, "no manifest");
     let manifest = dir.join("package.json");
     fs::write(&manifest, "{}").unwrap();
-    assert_eq!(run(), ("".into(), "miss"));
+    assert_eq!(run(), ("".into(), "miss", None));
     assert_eq!(run().1, "hit");
     fs::write(&manifest, r#"{"dependencies":{"react":"^19"}}"#).unwrap();
-    assert_eq!(run(), ("React 19".into(), "miss"));
+    assert_eq!(run(), ("React 19".into(), "miss", None));
     assert_eq!(run().1, "hit");
     let extra = dir.join("tauri.conf.json");
     fs::write(&extra, "{}").unwrap();
-    assert_eq!(run(), ("Tauri".into(), "miss"));
+    assert_eq!(run(), ("Tauri".into(), "miss", None));
     fs::remove_file(extra).unwrap();
-    assert_eq!(run(), ("React 19".into(), "miss"));
+    assert_eq!(run(), ("React 19".into(), "miss", None));
     fs::remove_dir_all(dir).unwrap();
 }

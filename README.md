@@ -1,15 +1,14 @@
-# Moonlit Studio v3.2
+# Moonlit Studio v3.3
 
 A two-line [Starship](https://starship.rs/) prompt for PowerShell, Bash and Zsh.
 The left side shows your shell, path and Git state. Language versions, elapsed
 time and the clock align to the right. The input arrow turns coral on failure and green on success.
 
-![React, Spring Boot and Next.js in three demo projects](assets/v3.2.png)
+![SwiftUI, NestJS and a user-defined Studio UI badge](assets/v3.3.png)
 
-Rendered from Starship output at 92 columns using JetBrains Mono Nerd Font
-Mono. The preview enables the optional [project badge](#7-optional-project-badge).
-The framework declarations and command duration are examples; Node and Java
-versions come from the installed runtimes.
+Rendered from Starship at 92 columns with JetBrains Mono Nerd Font Mono.
+The demo uses the optional [project badge](#7-optional-project-badge).
+Studio UI is a [custom rule](#custom-rules), not a built-in framework.
 
 ## Features
 
@@ -202,35 +201,117 @@ absolute executable path. Keep the other lines. Use `(Get-Command moonlit).Sourc
 in PowerShell or `command -v moonlit` on Unix to find the path.
 
 ```toml
-shell = ["C:/Users/you/.cargo/bin/moonlit.exe", "prompt"]
-# macOS example: shell = ["/Users/you/.cargo/bin/moonlit", "prompt"]
+shell = ["C:/Users/you/.cargo/bin/moonlit.exe", "prompt", "--color"]
+# macOS example: shell = ["/Users/you/.cargo/bin/moonlit", "prompt", "--color"]
 ```
 
 Re-run step 6's build command if using adaptive layouts. Do not add another
 startup line. To turn badges off, set `disabled = true` and rebuild those layouts.
 
 Run `moonlit detect --verbose` in a project root to see the label and cache
-state. A blank label means no match. The CLI reads the **current directory**
-only, never runs project scripts and selects one badge:
+state. A blank label means no match. The CLI uses static evidence and never
+executes project scripts. One badge wins: for example, Expo beats React Native,
+Next.js beats React, NestJS beats Express, and Spring Boot beats MyBatis-Plus
+and Maven.
 
-- Tauri or Flutter, then web/desktop dependencies in `package.json` (Tauri,
-  Electron, Next.js, Nuxt, Angular, Svelte, Vue, React). Next.js wins over
-  React, and Nuxt over Vue. Vite and package managers stay hidden.
-- Spring Boot in Maven or Gradle, then Django, FastAPI or Flask in
-  `requirements.txt`, PEP 621 or Poetry dependencies.
-- Maven, Gradle or Cargo as a fallback. A Kotlin Gradle build is also supported.
+| Ecosystem | Built-in badges |
+| --- | --- |
+| Web & Node | React, Vue, Next.js, Nuxt, Angular, Svelte, SvelteKit, Astro, Remix, SolidJS, Qwik, Express, NestJS, Fastify, Hono |
+| Mobile & desktop | SwiftUI, Flutter, Electron, Tauri, Expo, React Native, uni-app, Taro, WeChat Mini Program, ArkUI, Qt |
+| JVM | Spring Boot, Quarkus, Micronaut, Ktor, Jetpack Compose, MyBatis-Plus, Maven, Gradle |
+| Python | Django, FastAPI, Flask, Streamlit, Gradio, PyTorch, TensorFlow |
+| Rust & games | Axum, Actix Web, Rocket, Bevy, Cargo, Unity, Unreal Engine, Godot |
+| Other servers | ASP.NET Core, Rails, Laravel, Symfony, Gin, Echo, Fiber, Vapor |
 
 Framework numbers come from **declared** versions, not installed packages.
 For example, `^19.3.1` shows React 19. Dynamic Gradle configuration, inherited
 properties and aliases may yield only a name or a build tool. Flutter and
 Gradle detection use static text markers. Symlinks and files over 1 MiB are skipped.
 
-Starship starts the CLI only for matching manifest names in wide or medium
-mode. It checks file names, sizes and modification times before reusing a
+Starship starts the CLI in wide or medium mode for configured filenames,
+extensions or folders. It checks the rules, filenames, sizes and modification
+times before reusing a
 cached label, including an empty match. Cache files live under
 `%LOCALAPPDATA%/moonlit` on Windows and `$XDG_CACHE_HOME/moonlit` or
 `~/.cache/moonlit` on Unix. A same-size edit that preserves the timestamp
 may require touching the manifest. An unwritable cache does not block detection.
+
+### SwiftUI and Xcode
+
+A Swift file needs an import such as `import SwiftUI`. UIKit alone, comments,
+and the filename do not qualify. This is a source heuristic, not a compiler:
+conditional compilation is not evaluated. The language badge still comes
+from Starship's Swift module.
+
+The CLI checks the current directory, `App`, `Views`, `Sources`, direct
+Swift package target directories, and the matching sibling of an Xcode
+bundle (e.g. `Aurora/` beside `Aurora.xcodeproj`). Discovery is bounded to
+2,048 directory entries per listing, 16 source targets, 24 Swift subdirectories
+and 64 extra files. Unity also checks `ProjectSettings/ProjectVersion.txt`.
+There is no arbitrary recursive walk.
+
+Starship cannot trigger on a variable *directory* suffix such as
+`*.xcodeproj`. If the root contains only the bundle and its matching source
+folder, enter the source folder or create an empty `.moonlit` file in the
+root (`touch .moonlit` on macOS). The marker triggers detection, not a
+specific badge. Alternatively add the exact directory to
+`custom.moonlit.detect_folders` and rebuild adaptive layouts.
+
+### Custom rules
+
+Create `~/.config/moonlit/rules.toml` (UTF-8), or point `MOONLIT_RULES`
+at a different file. See [examples](cli/rules.example.toml). For example,
+to replace the usual React badge in a project using a particular UI library:
+
+```toml
+[[rule]]
+name = "Studio UI"
+file = "package.json"
+dependency = "@demo/ui"
+icon = ""
+priority = 100
+```
+
+Run `moonlit check` to validate the file and `moonlit detect --verbose`
+in the project to test it. Changes apply at the next prompt. On invalid rules
+the prompt quietly keeps built-ins; the check command reports the problem.
+
+- Required: a short `name` (letters, digits, spaces or `. _ + # -`) and
+  an exact local `file` name, not a path or glob. A file alone tests existence.
+  If the file is not a Starship trigger, add a `.moonlit` marker or add the
+  filename to `custom.moonlit.detect_files` and rebuild the adaptive layouts.
+- Optional: literal case-sensitive `contains`, exact `dependency` (npm, Composer
+  or Cargo dependencies), and a single non-ASCII `icon` supported by your font.
+  All conditions must match. There are no shell commands.
+- Priority is 1–255 (default 100). Tools score 10, auxiliary libraries 30,
+  standard frameworks 60 and selected app targets such as SwiftUI 80.
+  Higher wins; ties keep the built-in, then the earliest matching rule.
+- Up to 64 rules, 64 KiB total. Comment out a rule to disable it.
+
+### Icon accents
+
+The [built-in palette](cli/src/visual.rs) colors the icon, keeps names in
+`#C0CAF5` and dims versions to `#8B99BD`. Override individual badges in the
+same `rules.toml` using the exact display name without its version:
+
+```toml
+[style."React Native"]
+color = "#7DCFFF"
+icon = ""
+
+[style."Spring Boot"]
+color = "#A6E3A1"
+
+[style.Cargo]
+icon = ""
+```
+
+An empty icon removes it and its space. A matching `[[rule]]` can also set
+`color` and `icon` directly; those fields take precedence. Use six-digit
+`#RRGGBB` colors. Check changes with `moonlit check` and `moonlit prompt --color`.
+`moonlit detect` remains plain text. Setting `NO_COLOR` suppresses CLI colors.
+When updating an earlier 3.3 preview, rebuild the CLI and use the new
+`[custom.moonlit]` format and shell arguments together.
 
 ## Supported languages
 
@@ -260,7 +341,7 @@ JS and TS do **not** show ECMAScript or TypeScript compiler versions. C# shows t
 
 ## How detection works
 
-Detection uses files in the **current directory**, with no recursive source scan.
+Language modules use files in the **current directory**. The optional project badge also checks the bounded locations above.
 Known project files can identify a language even when its sources are in a subfolder.
 
 | Language | Configured triggers |
@@ -333,7 +414,7 @@ Run `starship timings` inside a project to measure your environment.
 
 ## Customize
 
-Edit colors in the relevant module's `style`. For example:
+Edit language icon colors in the relevant module's `style`. For example:
 
 ```toml
 [kotlin]
@@ -381,13 +462,13 @@ defaults. Restore any `STARSHIP_CONFIG` change in your shell setup as well.
 
 ## Tested environment and known limits
 
-See [VALIDATION.md](VALIDATION.md) for Windows v3.2 checks and historical Mac v2 results.
+See [VALIDATION.md](VALIDATION.md) for Windows v3.3 checks and historical Mac v2 results.
 
 - Breakpoints use column count, not the final text width. Very long names,
   Git states or mixed-language directories can still wrap.
 
-- An Xcode project root containing only an `.xcodeproj` or `.xcworkspace` folder
-  is not a Swift trigger. Enter a source directory or a Swift package root.
+- The Swift language module still needs a local Swift file or package manifest.
+  See [SwiftUI and Xcode](#swiftui-and-xcode) for the separate framework badge.
 - A TS package with only `package.json` at the root, and no configured TS marker,
   falls back to JS/Node. The theme does not inspect dependencies inside the JSON.
 - `.ts` is also used by some media files; extensions are hints, not content analysis.

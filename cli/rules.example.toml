@@ -1,0 +1,27 @@
+# Copy to ~/.config/moonlit/rules.toml. Uncomment one block and run moonlit check.
+# With a matching Starship trigger, edits apply at the next prompt.
+#
+# [[rule]]
+# name = "My UI"
+# file = "package.json"
+# dependency = "@example/ui"
+# priority = 100
+# icon = ""
+# color = "#7DCFFF"
+#
+# [[rule]]
+# name = "Design Kit"
+# file = "Package.swift"
+# contains = "DesignKit"
+# priority = 50
+#
+# [[rule]]
+# name = "Studio"
+# file = ".moonlit"
+# contains = "studio"
+#
+# [style."Spring Boot"]
+# color = "#A6E3A1"
+#
+# [style.Cargo]
+# icon = ""
