@@ -1,9 +1,6 @@
 use crate::rules::Rules;
 use serde::Deserialize;
 
-const NAME: u32 = 0xc0caf5;
-const VERSION: u32 = 0x8b99bd;
-
 // Exact badge names, Nerd Font glyphs, and icon-only RGB accents.
 // Keep this table compiled into the binary; no palette file on the prompt path.
 const BADGES: &[(&str, &str, u32)] = &[
@@ -97,7 +94,7 @@ fn paint(text: &str, color: u32, ansi: bool) -> String {
     format!("\x1b[38;2;{r};{g};{b}m{text}\x1b[0m")
 }
 
-pub fn render(label: &str, rules: &Rules, index: Option<usize>, ansi: bool) -> String {
+pub fn render(label: &str, rules: &Rules, index: Option<usize>, ansi: bool, theme: &str) -> String {
     // A user-defined name may legitimately end in a number.
     let (name, version) = if index.is_none() {
         label
@@ -120,18 +117,29 @@ pub fn render(label: &str, rules: &Rules, index: Option<usize>, ansi: bool) -> S
         .icon(index)
         .or_else(|| style?.icon.as_deref())
         .unwrap_or(glyph);
+    let colors =
+        crate::theme::palette(theme).unwrap_or_else(|_| crate::theme::palette("night").unwrap());
+    let name_color = rgb(&colors.foreground).unwrap();
+    let version_color = rgb(&colors.muted).unwrap();
     let accent = rules
         .color(index)
         .or_else(|| style?.color.as_deref())
         .and_then(rgb)
-        .unwrap_or(accent);
+        .unwrap_or_else(|| {
+            if theme == "dawn" {
+                let [_, r, g, b] = accent.to_be_bytes();
+                u32::from_be_bytes([0, r / 2, g / 2, b / 2])
+            } else {
+                accent
+            }
+        });
     let mut parts = Vec::with_capacity(3);
     if !glyph.is_empty() {
         parts.push(paint(glyph, accent, ansi));
     }
-    parts.push(paint(name, NAME, ansi));
+    parts.push(paint(name, name_color, ansi));
     if !version.is_empty() {
-        parts.push(paint(version, VERSION, ansi));
+        parts.push(paint(version, version_color, ansi));
     }
     parts.join(" ")
 }
@@ -146,14 +154,14 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            render("React Native 0", &r, None, true),
+            render("React Native 0", &r, None, true, "night"),
             "\x1b[38;2;18;52;86m\x1b[0m \x1b[38;2;192;202;245mReact Native\x1b[0m \x1b[38;2;139;153;189m0\x1b[0m"
         );
-        assert_eq!(render("React 19", &r, None, false), " React 19");
-        assert_eq!(render("Flask 3.1", &r, None, false), "Flask 3.1");
+        assert_eq!(render("React 19", &r, None, false, "night"), " React 19");
+        assert_eq!(render("Flask 3.1", &r, None, false, "night"), "Flask 3.1");
         assert_eq!(
-            render("Unknown 2", &r, Some(0), true),
-            paint("Unknown 2", NAME, true)
+            render("Unknown 2", &r, Some(0), true, "night"),
+            paint("Unknown 2", 0xc0caf5, true)
         );
         assert!(Rules::parse("[style.React]\ncolor='#12345Z'").is_err());
         assert!(Rules::parse("[style.React]\nicon='bad'").is_err());

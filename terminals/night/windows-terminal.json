@@ -1,0 +1,23 @@
+{
+  "name": "Moonlit Night",
+  "background": "#16181F",
+  "foreground": "#C0CAF5",
+  "cursorColor": "#7DCFFF",
+  "selectionBackground": "#354166",
+  "black": "#303747",
+  "red": "#F7768E",
+  "green": "#9ECE6A",
+  "yellow": "#E0AF68",
+  "blue": "#7AA2F7",
+  "magenta": "#BB9AF7",
+  "cyan": "#7DD3CF",
+  "white": "#C0CAF5",
+  "brightBlack": "#7886AA",
+  "brightRed": "#FF98AA",
+  "brightGreen": "#BCED91",
+  "brightYellow": "#FFD28B",
+  "brightBlue": "#98BDFF",
+  "brightMagenta": "#D2B5FF",
+  "brightCyan": "#7DCFFF",
+  "brightWhite": "#F1F4FF"
+}

@@ -1,5 +1,22 @@
 # Validation record
 
+## v4.0.0 · Windows x64 · Starship 1.28.0
+
+- Built the locked release binary locally. All 13 Rust tests passed.
+- Verified generated assets against the source palettes. The packaged CLI smoke
+  suite exports 30 terminal imports and three Starship files, checks palette
+  data and layout structure, and exercises the wizard, repeated installs,
+  target changes, v3 hook migration, toggles, conflict refusal, restore and
+  uninstall in disposable homes. Windows Terminal and VS Code tests use
+  JSONC fixtures with comments, profile overrides and unrelated properties.
+- Ran Starship in PowerShell 7 and Git Bash on a React/TypeScript fixture
+  using 100, 64 and 50 columns. The hooks selected wide, medium and compact
+  layouts. The README comparison is rendered from Starship ANSI output, not
+  a screenshot of a terminal application.
+- Native application imports, Zsh/Fish sessions, Linux/macOS builds and the
+  hosted Actions workflow have not been tested on this Windows machine.
+  File checks alone do not verify a terminal's font metrics or color management.
+
 ## v3.3 · Windows x64 · Starship 1.28.0
 
 - Thirteen Rust tests passed with `cargo test --manifest-path cli/Cargo.toml --locked`.

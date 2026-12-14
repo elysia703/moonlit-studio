@@ -1,0 +1,23 @@
+{
+  "name": "Moonlit Dawn",
+  "background": "#F7F5F0",
+  "foreground": "#303950",
+  "cursorColor": "#075F83",
+  "selectionBackground": "#CFDDF3",
+  "black": "#22283D",
+  "red": "#AA2946",
+  "green": "#326735",
+  "yellow": "#865318",
+  "blue": "#285AA9",
+  "magenta": "#7241AB",
+  "cyan": "#066660",
+  "white": "#5F687E",
+  "brightBlack": "#70798D",
+  "brightRed": "#B02652",
+  "brightGreen": "#13744E",
+  "brightYellow": "#916008",
+  "brightBlue": "#3D56B9",
+  "brightMagenta": "#8943B2",
+  "brightCyan": "#075F83",
+  "brightWhite": "#39455A"
+}

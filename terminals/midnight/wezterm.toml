@@ -1,0 +1,13 @@
+[colors]
+foreground = "#CDD7F5"
+background = "#070A12"
+cursor_bg = "#90E8DB"
+cursor_border = "#90E8DB"
+cursor_fg = "#070A12"
+selection_bg = "#253653"
+selection_fg = "#CDD7F5"
+ansi = ["#22293D", "#FF8096", "#87DBAF", "#EDC486", "#8FAAFF", "#C6A4FF", "#6DDCCF", "#CDD7F5"]
+brights = ["#7482A6", "#FF9DB4", "#ADFFD0", "#FFE0A8", "#A9C7FF", "#DCC5FF", "#90E8DB", "#F6FAFF"]
+
+[metadata]
+name = "Moonlit Midnight"

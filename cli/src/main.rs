@@ -1,6 +1,11 @@
 mod detect;
 mod inputs;
 mod rules;
+mod setup;
+mod storage;
+mod studio;
+mod terminal;
+mod theme;
 mod visual;
 
 use std::{
@@ -94,11 +99,6 @@ fn main() {
     let command = args.next();
     match command.as_deref() {
         Some("--version") => println!("moonlit {}", env!("CARGO_PKG_VERSION")),
-        Some("--help" | "-h") => {
-            println!(
-                "moonlit detect [--verbose]  Print one project badge for this directory\nmoonlit check  Validate user rules and styles\nmoonlit prompt [--color]  Format the badge for Starship"
-            )
-        }
         None | Some("detect" | "prompt" | "check") => {
             let Ok(dir) = env::current_dir() else {
                 return;
@@ -106,6 +106,11 @@ fn main() {
             let check = command.as_deref() == Some("check");
             let flags: Vec<_> = args.collect();
             let verbose = flags.iter().any(|v| v == "--verbose");
+            let palette = flags
+                .windows(2)
+                .find(|v| v[0] == "--theme")
+                .map(|v| v[1].as_str())
+                .unwrap_or("night");
             let ansi = flags.iter().any(|v| v == "--color") && env::var_os("NO_COLOR").is_none();
             let path = rules::path();
             let text = match path.as_deref() {
@@ -143,15 +148,17 @@ fn main() {
             }
             if !label.is_empty() {
                 if command.as_deref() == Some("prompt") {
-                    println!("{}", visual::render(&label, &rules, index, ansi));
+                    println!("{}", visual::render(&label, &rules, index, ansi, palette));
                 } else {
                     println!("{label}");
                 }
             }
         }
-        _ => {
-            eprintln!("Usage: moonlit detect [--verbose]");
-            std::process::exit(2);
+        Some(cmd) => {
+            if let Err(e) = studio::run(cmd, args.collect()) {
+                eprintln!("moonlit: {e}");
+                std::process::exit(1);
+            }
         }
     }
 }

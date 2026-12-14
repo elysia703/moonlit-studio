@@ -1,0 +1,13 @@
+[colors]
+foreground = "#C0CAF5"
+background = "#16181F"
+cursor_bg = "#7DCFFF"
+cursor_border = "#7DCFFF"
+cursor_fg = "#16181F"
+selection_bg = "#354166"
+selection_fg = "#C0CAF5"
+ansi = ["#303747", "#F7768E", "#9ECE6A", "#E0AF68", "#7AA2F7", "#BB9AF7", "#7DD3CF", "#C0CAF5"]
+brights = ["#7886AA", "#FF98AA", "#BCED91", "#FFD28B", "#98BDFF", "#D2B5FF", "#7DCFFF", "#F1F4FF"]
+
+[metadata]
+name = "Moonlit Night"

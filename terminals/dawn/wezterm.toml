@@ -1,0 +1,13 @@
+[colors]
+foreground = "#303950"
+background = "#F7F5F0"
+cursor_bg = "#075F83"
+cursor_border = "#075F83"
+cursor_fg = "#F7F5F0"
+selection_bg = "#CFDDF3"
+selection_fg = "#303950"
+ansi = ["#22283D", "#AA2946", "#326735", "#865318", "#285AA9", "#7241AB", "#066660", "#5F687E"]
+brights = ["#70798D", "#B02652", "#13744E", "#916008", "#3D56B9", "#8943B2", "#075F83", "#39455A"]
+
+[metadata]
+name = "Moonlit Dawn"

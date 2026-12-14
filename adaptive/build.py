@@ -36,7 +36,7 @@ def build(config_dir):
                 line = f"truncation_length = {limit}\n"
             output.append(line)
         (target / f"{name}.toml").write_text("".join(output), encoding="utf-8")
-    for hook in ("width.ps1", "width.sh"):
+    for hook in ("width.ps1", "width.sh", "width.fish"):
         shutil.copyfile(Path(__file__).with_name(hook), target / hook)
 
 

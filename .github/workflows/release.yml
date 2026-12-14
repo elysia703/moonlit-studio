@@ -1,0 +1,64 @@
+name: Verify and package
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2022, platform: windows-x64, ext: '.exe' }
+          - { runner: ubuntu-24.04, platform: linux-x64, ext: '' }
+          - { runner: macos-15, platform: macos-arm64, ext: '' }
+          - { runner: macos-15-intel, platform: macos-x64, ext: '' }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python tools/generate.py --check
+      - run: rustup toolchain install stable --profile minimal --component rustfmt
+      - run: cargo +stable fmt --manifest-path cli/Cargo.toml --check
+      - run: cargo +stable test --manifest-path cli/Cargo.toml --locked
+      - run: cargo +stable build --manifest-path cli/Cargo.toml --release --locked
+      - run: python tools/smoke.py cli/target/release/moonlit${{ matrix.ext }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fish zsh
+          bash -n adaptive/width.sh
+          zsh -n adaptive/width.sh
+          fish -n adaptive/width.fish
+      - if: runner.os == 'macOS'
+        run: plutil -lint terminals/*/*.itermcolors terminals/*/*.terminal
+      - run: python tools/package.py ${{ matrix.platform }} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moonlit-${{ matrix.platform }}
+          path: dist/*.zip
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes dist/*.zip

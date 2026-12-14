@@ -1,74 +1,113 @@
-# Moonlit Studio v3.3
+# Moonlit Studio 4.0
 
-A two-line [Starship](https://starship.rs/) prompt for PowerShell, Bash and Zsh.
-The left side shows your shell, path and Git state. Language versions, elapsed
-time and the clock align to the right. The input arrow turns coral on failure and green on success.
+A two-line [Starship](https://starship.rs/) prompt with matching terminal colors.
+Night keeps the original blue accents. Midnight pairs a deeper background with mint.
+Dawn uses dark ink on warm paper.
 
-![SwiftUI, NestJS and a user-defined Studio UI badge](assets/v3.3.png)
+![Night, Midnight and Dawn on the same React and TypeScript project](assets/v4.png)
 
-Rendered from Starship at 92 columns with JetBrains Mono Nerd Font Mono.
-The demo uses the optional [project badge](#7-optional-project-badge).
-Studio UI is a [custom rule](#custom-rules), not a built-in framework.
+The prompts above were rendered from Starship with JetBrains Mono Nerd Font Mono.
+The swatches and sample input illustrate the palette. Shell icons, path and Git stay
+on the left. The right side shows project, language, duration and time as space allows.
 
-## Features
+## Get started
 
-- The original `╭─` / `╰─` layout, with no background color blocks.
-- Language icons, names, and available toolchain versions.
-- Multiple languages in the same directory, with conservative detection rules.
-  **All matching languages can display; there is no three-language cap or `+N` counter.**
-- Git branch and status, abbreviated paths, local time, and durations from two seconds.
-- SSH shows `user@host` on the remote machine when it runs this theme. Starship
-  highlights root or an elevated Windows identity in coral. Local sessions
-  normally hide identity; switching users can also reveal the username.
-- The standalone TOML keeps the full layout. Optional shell hooks adapt it to split panes.
-- The optional Rust CLI adds one framework or build tool next to the languages.
-
-## Requirements
-
-- A recent Starship release (Windows tested with **1.28.0**).
-- A true-color terminal using PowerShell 7, Git Bash, Bash or Zsh.
-
-- A patched Nerd Font installed **and selected in the terminal**; Nerd Fonts **3.5.1**
-  is the tested baseline for the matching JS/TS Devicons.
-- The relevant compiler or runtime on `PATH` when you want its version displayed.
-
-Oh My Zsh is optional. The theme itself does not require Python or Node.js as a
-configuration engine. Language modules query their own installed tools; JS and TS
-version displays use Node.js. No toolchains are installed by this theme.
-
-## Install
-
-Download and extract the project, then open a shell in the `moonlit-studio` folder.
-If Starship already works, skip steps 1 and 3.
-
-### 1. Install Starship
-
-On macOS with Homebrew:
+1. Install [Starship](https://starship.rs/guide/#installation) and select a
+   [Nerd Font Mono](https://www.nerdfonts.com/) in your terminal. Use a true-color profile.
+2. Extract the archive for your platform. Put `moonlit.exe` (Windows) or `moonlit`
+   (macOS/Linux) in a permanent directory on PATH, such as `~/.cargo/bin` or
+   `~/.local/bin`. On Unix use `chmod +x moonlit` if needed. To build from a
+   source checkout instead, run `cargo install --path cli --locked` with stable Rust.
+3. Run the following commands. The wizard lists changes before writing. Open a
+   **new tab** to load profile changes. Bash login profiles must source `~/.bashrc`.
 
 ```sh
-brew install starship
+moonlit preview
+moonlit doctor
+moonlit install
 ```
 
-For other platforms, follow the [official installation guide](https://starship.rs/guide/#installation).
+**PowerShell 7 + Git Bash in Windows Terminal:** preview the exact files first.
+Remove `--dry-run` to apply. For a nonstandard PowerShell profile use
+`--shell pwsh --profile "$PROFILE"` instead of the shell list.
 
-### 2. Select a Nerd Font
+```powershell
+moonlit install --theme night --shell pwsh,bash --terminal wt --highlight --dry-run
+```
 
-Install [JetBrains Mono Nerd Font](https://www.nerdfonts.com/font-downloads).
-In Terminal.app, open **Settings → Profiles → Text → Font → Change** and select
-**JetBrainsMono Nerd Font** or **JetBrainsMono Nerd Font Mono**. The exact family
-label can vary by font release.
+With flags, omitted shell and terminal lists mean **none**. Install always manages
+`~/.config/starship.toml`. Re-running install replaces the selection, so list all
+the targets to keep. Use `--no-projects` or `--no-adaptive` to start without them.
+For **colors only**, use `moonlit export my-themes` to write all palettes into a
+new directory without changing any settings.
 
-The **Mono** variant is recommended because its icons occupy one character cell.
-Avoid the **Propo** variant for a terminal prompt. Plain JetBrains Mono is not
-patched and does not provide these icons.
+## Everyday commands
 
-All 15 language glyphs and their single-cell advances were checked in both
-JetBrains Mono Nerd Font and its Mono variant, version **3.5.1**. Other fonts and older Nerd Fonts releases may render
-icons differently; update the font if a glyph is missing. The terminal background
-belongs to your terminal profile, not this TOML. Keep your existing dark-blue
-profile; the preview uses `#1A1B26` as an illustrative background.
+| Command | Effect |
+| --- | --- |
+| `moonlit preview dawn` | Preview without installing. Add `--color` for redirected ANSI output. |
+| `moonlit theme midnight` | Switch the prompt, selected terminal colors and enabled syntax colors together. |
+| `moonlit config` | Show managed paths and choices. |
+| `moonlit config projects off` | Hide the project badge. Also accepts `adaptive` or `highlight` and `on` or `off`. |
+| `moonlit doctor` | Check PATH, default rules and managed files. |
+| `moonlit update` | Refresh from the current binary **offline**. To upgrade, replace the binary first, then run this command. |
+| `moonlit restore` | Step back one managed change. Restoring the first installation returns to the original files. |
+| `moonlit uninstall` | Restore all pre-install files. The CLI and backup history stay on disk. |
 
-### 3. Initialize your shell
+**Recovery:** Moonlit stores full, private copies of managed files under
+`~/.config/moonlit/v4/`. Keep this directory out of shared dotfiles. It can contain
+sensitive settings. Before changing anything Moonlit compares each file with its
+last applied copy. If another app edited a file, save your new version separately,
+compare it with the corresponding `active` value in `state.json`, and restore that
+last applied text before retrying. Uninstall before making permanent manual changes,
+then reapply your edits and install again. The CLI never edits `rules.toml`.
+Use `--dry-run` to inspect changes, or `--yes` to skip confirmation in scripts.
+
+## Terminal colors
+
+Select targets by ID, for example `--terminal wt,vscode`. Only the first two
+edit live settings. Both require an existing settings file; pass `--settings`
+with an absolute path for a single custom target. JSONC comments and unrelated
+properties are preserved.
+
+| Target | How to activate |
+| --- | --- |
+| [Windows Terminal](https://learn.microsoft.com/en-us/windows/terminal/customize-settings/color-schemes) · `wt` | Sets the default profile scheme. Explicit per-profile overrides still win. |
+| [VS Code](https://code.visualstudio.com/api/references/theme-color#integrated-terminal-colors) · `vscode` | Updates only terminal colors in `workbench.colorCustomizations`. |
+| iTerm2 · `iterm2` | Import the `.itermcolors` file in Profiles → Colors → Color Presets and select it. |
+| Terminal.app · `terminal-app` | Import the `.terminal` profile, choose your font and make it the default if desired. |
+| JetBrains · `jetbrains` | Import the `.icls` file under Editor → Color Scheme. It defines console colors and inherits other editor colors from Default or Darcula. |
+| [WezTerm](https://wezterm.org/config/appearance.html) · `wezterm` | Copy `wezterm.toml` into the colors directory next to your config as `Moonlit Night.toml` and set `config.color_scheme = 'Moonlit Night'` (adjust the name for other palettes). |
+| [Ghostty](https://ghostty.org/docs/config/reference) · `ghostty` | Add `config-file = /absolute/path/to/ghostty.conf` to your config. |
+| [kitty](https://sw.kovidgoyal.net/kitty/conf/) · `kitty` | Add `include /absolute/path/to/kitty.conf` to your kitty config. |
+| [Alacritty](https://alacritty.org/config-alacritty.html) · `alacritty` | Add the absolute path to `alacritty.toml` to the `import` array under `[general]`. |
+| [Warp](https://docs.warp.dev/terminal/appearance/custom-themes) · `warp` | Put `warp.yaml` in Warp's custom themes folder and select it in Appearance. |
+
+For the eight manual targets, install writes files under `~/.config/moonlit/active/`.
+Reload linked files after a switch. Reimport or recopy detached presets; uninstall
+cannot remove copies inside an application. Remove any manual includes before uninstalling.
+
+## Shell behavior
+
+- **90+ columns:** full prompt. **64–89:** shorter paths, no duration or clock;
+  with project badges enabled, JS/TS also drops the Node version. **Below 64:**
+  path, shell, Git and input status stay visible without the right side.
+- The input arrow changes color on failure. SSH and elevated sessions can
+  show identity information.
+- `--highlight` uses loaded PSReadLine in PowerShell 7 or native Fish colors.
+  In Bash and Zsh, load ble.sh or zsh-syntax-highlighting respectively before the
+  Moonlit block. Missing plugins are skipped; Moonlit installs no plugins.
+- Keep one Starship initialization. A custom `STARSHIP_CONFIG` outside the
+  managed layouts can override this setup. Existing custom pre-command hooks
+  may need manual integration.
+
+## Standalone Starship (no Moonlit binary)
+
+Back up your current `~/.config/starship.toml` and copy the root `starship.toml`
+(Night) or one from `terminals/<palette>/` in its place. The 15 language modules
+work without Moonlit. The CLI project badge is disabled in standalone files.
+
+### Initialize your shell
 
 **PowerShell 7:** add this once to your PowerShell 7 `$PROFILE`:
 
@@ -95,118 +134,14 @@ Use one Starship initialization line, at the end of your prompt setup. Avoid loa
 another prompt manager after it. If Starship already initializes correctly, keep
 your existing setup.
 
-### 4. Try the theme before replacing anything
+**Fish:** add `starship init fish | source` to `~/.config/fish/config.fish`.
 
-In PowerShell, from the project directory, run this in a fresh tab.
-Close the tab to discard the override.
+Optional manual layouts: run `python adaptive/build.py` after editing the wide file.
+After Starship initialization, source `~/.config/moonlit/width.sh` (Bash/Zsh),
+dot-source `"$HOME/.config/moonlit/width.ps1"` (PowerShell) or source
+`~/.config/moonlit/width.fish` (Fish). Do not run this over a managed installation.
 
-```powershell
-$env:STARSHIP_CONFIG = (Resolve-Path ./starship.toml).Path
-starship prompt
-```
-
-In Git Bash with a Windows Starship executable, use
-`export STARSHIP_CONFIG="$(cygpath -w "$PWD/starship.toml")"` in a fresh tab.
-
-In Zsh, from the project directory:
-
-```sh
-STARSHIP_CONFIG="$PWD/starship.toml" starship prompt
-STARSHIP_CONFIG="$PWD/starship.toml" zsh -i
-```
-
-The second command opens a temporary shell with the theme. Run `exit` to return to
-your previous shell. It does not replace your configuration. A `STARSHIP_CONFIG`
-assignment inside your shell startup files can override this temporary selection.
-
-### 5. Back up, then install
-
-These commands target Starship's default configuration location. If you already
-use a custom `STARSHIP_CONFIG` path, back up and update that file instead.
-
-PowerShell (stop if the backup fails):
-
-```powershell
-$target = "$HOME/.config/starship.toml"
-New-Item -ItemType Directory -Force "$HOME/.config" -ErrorAction Stop | Out-Null
-if (Test-Path $target) {
-    $backup = "$target.backup-$(Get-Date -Format yyyyMMdd-HHmmssfff)"
-    Copy-Item $target $backup -ErrorAction Stop
-    Write-Host "Backup: $backup"
-}
-Copy-Item ./starship.toml $target -ErrorAction Stop
-```
-
-Bash / Zsh:
-
-```sh
-mkdir -p "$HOME/.config"
-moonlit_backup="$HOME/.config/starship.toml.backup-$(date +%Y%m%d-%H%M%S)"
-if [ -f "$HOME/.config/starship.toml" ]; then
-    cp -p "$HOME/.config/starship.toml" "$moonlit_backup" &&
-    echo "Backup saved to: $moonlit_backup" &&
-    cp ./starship.toml "$HOME/.config/starship.toml"
-else
-    cp ./starship.toml "$HOME/.config/starship.toml"
-fi
-```
-
-Keep the printed backup filename. Start a new terminal session after installation.
-If you set `STARSHIP_CONFIG` elsewhere, ensure it points to the installed file.
-
-### 6. Optional: adapt to terminal width
-
-![One TypeScript project at 92, 68 and 46 columns without the CLI](assets/v3.1.png)
-
-| Columns | Path | Right side |
-| --- | --- | --- |
-| 90+ | Up to 3 components | Project if enabled, languages, duration and clock |
-| 64–89 | Up to 2 | Languages; enabling project badges replaces Node version detail with space for a badge |
-| Below 64 | Last component | Hidden; skips version lookups |
-
-Shell, identity, Git status and the input arrow remain in all three layouts.
-The layout updates on the next prompt after a resize, not while typing.
-
-After step 5, run `python3 adaptive/build.py` (Windows: `python adaptive/build.py`)
-from the repository. Python 3.8+ is only needed to build the two variants.
-The command reads `~/.config/starship.toml` and writes the layouts and hooks
-under `~/.config/moonlit/`. Re-run it after editing the main TOML.
-For another config directory, pass it as the only argument and adjust the paths below.
-
-Add the relevant line **after** Starship initialization and open a new tab:
-
-| Shell | Startup file | Line |
-| --- | --- | --- |
-| PowerShell 7 | `$PROFILE` | `. "$HOME/.config/moonlit/width.ps1"` |
-| Bash / Git Bash | `~/.bashrc` | `. "$HOME/.config/moonlit/width.sh"` |
-| Zsh | `~/.zshrc` | `. "$HOME/.config/moonlit/width.sh"` |
-
-The hook selects a file via `STARSHIP_CONFIG` without starting a process per
-prompt. An unrelated config override or an existing PowerShell/Bash Starship
-pre-command hook takes precedence. Without a usable width the full layout wins.
-
-### 7. Optional: project badge
-
-The base theme works without Rust. To enable project detection, build with
-stable Rust 1.88+ from the repository root:
-
-```sh
-cargo install --path cli --locked
-moonlit --version
-```
-
-In the installed `starship.toml`, edit **only** the existing `[custom.moonlit]`
-section. Set `disabled = false` and replace the first item in `shell` with the
-absolute executable path. Keep the other lines. Use `(Get-Command moonlit).Source`
-in PowerShell or `command -v moonlit` on Unix to find the path.
-
-```toml
-shell = ["C:/Users/you/.cargo/bin/moonlit.exe", "prompt", "--color"]
-# macOS example: shell = ["/Users/you/.cargo/bin/moonlit", "prompt", "--color"]
-```
-
-Re-run step 6's build command if using adaptive layouts. Do not add another
-startup line. To turn badges off, set `disabled = true` and rebuild those layouts.
+## Project detection
 
 Run `moonlit detect --verbose` in a project root to see the label and cache
 state. A blank label means no match. The CLI uses static evidence and never
@@ -290,8 +225,8 @@ the prompt quietly keeps built-ins; the check command reports the problem.
 
 ### Icon accents
 
-The [built-in palette](cli/src/visual.rs) colors the icon, keeps names in
-`#C0CAF5` and dims versions to `#8B99BD`. Override individual badges in the
+The built-in palette colors the icon, uses the foreground for names and a
+muted tone for versions. Override individual badges in the
 same `rules.toml` using the exact display name without its version:
 
 ```toml
@@ -310,31 +245,29 @@ An empty icon removes it and its space. A matching `[[rule]]` can also set
 `color` and `icon` directly; those fields take precedence. Use six-digit
 `#RRGGBB` colors. Check changes with `moonlit check` and `moonlit prompt --color`.
 `moonlit detect` remains plain text. Setting `NO_COLOR` suppresses CLI colors.
-When updating an earlier 3.3 preview, rebuild the CLI and use the new
-`[custom.moonlit]` format and shell arguments together.
 
 ## Supported languages
 
 Every language format references `$symbol`; defining an icon alone is not enough.
 Version displays usually use `major.minor`, while Java keeps v1's major-only format.
 
-| Language | Icon / Nerd Fonts identifier | Color | Version shown |
-| --- | --- | --- | --- |
-| Swift | `` · `nf-dev-swift` · U+E755 | `#FF9E64` | Swift compiler |
-| Rust | `` · `nf-dev-rust` · U+E7A8 | `#E0AF68` | Rust compiler |
-| Java | `` · `nf-dev-java` · U+E738 | `#F7768E` | Java runtime |
-| Kotlin | `` · `nf-custom-kotlin` · U+E634 | `#BB9AF7` | Kotlin command-line tool |
-| C | `` · `nf-custom-c` · U+E61E | `#A9B9EF` | C compiler |
-| C++ | `` · `nf-dev-cplusplus` · U+E7A3 | `#7AA2F7` | C++ compiler |
-| Python | `` · `nf-dev-python` · U+E73C | `#E9D78E` | Python interpreter |
-| JavaScript | `` · `nf-dev-javascript` · U+E781 | `#E0AF68` | Node.js runtime, labeled `JS · Node` |
-| TypeScript | `` · `nf-dev-typescript` · U+E8CA | `#7DCFFF` | Node.js runtime, labeled `TS · Node` |
-| Go | `` · `nf-seti-go` · U+E627 | `#7DD3CF` | Go toolchain |
-| Ruby | `` · `nf-dev-ruby` · U+E739 | `#E87991` | Ruby interpreter |
-| Zig | `` · `nf-seti-zig` · U+E6A9 | `#FFB86C` | Zig compiler |
-| C# | `` · `nf-dev-csharp` · U+E7B2 | `#B79DF2` | .NET SDK, labeled `C# · .NET` |
-| PHP | `` · `nf-dev-php` · U+E73D | `#9DA9F6` | PHP interpreter |
-| Dart | `` · `nf-dev-dart` · U+E798 | `#66C7E6` | Dart SDK |
+| Language | Icon / Nerd Fonts identifier | Version shown |
+| --- | --- | --- |
+| Swift | `` · `nf-dev-swift` · U+E755 | Swift compiler |
+| Rust | `` · `nf-dev-rust` · U+E7A8 | Rust compiler |
+| Java | `` · `nf-dev-java` · U+E738 | Java runtime |
+| Kotlin | `` · `nf-custom-kotlin` · U+E634 | Kotlin command-line tool |
+| C | `` · `nf-custom-c` · U+E61E | C compiler |
+| C++ | `` · `nf-dev-cplusplus` · U+E7A3 | C++ compiler |
+| Python | `` · `nf-dev-python` · U+E73C | Python interpreter |
+| JavaScript | `` · `nf-dev-javascript` · U+E781 | Node.js runtime, labeled `JS · Node` |
+| TypeScript | `` · `nf-dev-typescript` · U+E8CA | Node.js runtime, labeled `TS · Node` |
+| Go | `` · `nf-seti-go` · U+E627 | Go toolchain |
+| Ruby | `` · `nf-dev-ruby` · U+E739 | Ruby interpreter |
+| Zig | `` · `nf-seti-zig` · U+E6A9 | Zig compiler |
+| C# | `` · `nf-dev-csharp` · U+E7B2 | .NET SDK, labeled `C# · .NET` |
+| PHP | `` · `nf-dev-php` · U+E73D | PHP interpreter |
+| Dart | `` · `nf-dev-dart` · U+E798 | Dart SDK |
 
 JS and TS do **not** show ECMAScript or TypeScript compiler versions. C# shows the
 .NET SDK version, not a C# language specification version. Both Node labels use `major.minor`.
@@ -412,84 +345,22 @@ name without a version. Native module behavior may vary by toolchain.
 See [validation details](VALIDATION.md) for the local before/after comparison.
 Run `starship timings` inside a project to measure your environment.
 
-## Customize
+## Building from source
 
-Edit language icon colors in the relevant module's `style`. For example:
-
-```toml
-[kotlin]
-style = "fg:#BB9AF7"
-```
-
-Change the existing value rather than adding a second `[kotlin]` table. Use
-`version_format = "${major}.${minor}.${patch}"` in a native language module for
-patch-level detail. The TypeScript custom module uses `$output` instead.
-
-To hide a language, set `disabled = true` in its module. To change ordering,
-move its reference in the top-level `format`. TypeScript's reference must remain
-`${custom.typescript}`, with braces around the dotted name.
-
-If an unfamiliar `tsconfig.*.json` filename should count as TS, add its exact
-name to `custom.typescript.detect_files` and the same name prefixed with `!` to
-`nodejs.detect_files`. Wildcard filenames are not used by these rules.
-
-For Swift timeout diagnosis, run:
+Edit `themes/palettes.json` and `themes/prompt.toml.in`, then run
+`python tools/generate.py` with Python 3.11+. Commit generated files with the
+source. The CLI embeds them at build time; no runtime Python or network is needed.
 
 ```sh
-starship timings
-starship module swift
+python tools/generate.py --check
+cargo test --manifest-path cli/Cargo.toml --locked
+cargo build --manifest-path cli/Cargo.toml --release --locked
+python tools/smoke.py cli/target/release/moonlit
 ```
 
-For native modules only, leave the badge disabled, remove `${custom.typescript}` from `format` and
-the `[custom.typescript]` block. Then add `ts`, `tsx`, `mts`, and `cts` to
-`nodejs.detect_extensions`, remove the TS exclusions, and give that one module a
-combined `JS/TS · Node` label. This trades separate TS presentation for simplicity.
-
-## Restore your previous configuration
-
-If you enabled adaptive layouts, remove the line from step 6 first.
-
-In PowerShell, use `Copy-Item $backup $target` in the same session. In Bash or Zsh, use the backup filename printed during installation. Substitute its timestamp:
-
-```sh
-cp "$HOME/.config/starship.toml.backup-YYYYMMDD-HHMMSS" "$HOME/.config/starship.toml"
-```
-
-Start a new terminal session. If you only tried the temporary shell, `exit` is
-enough. If you installed to a custom path, restore that path instead. If there
-was no previous config, remove the newly installed TOML to return to Starship's
-defaults. Restore any `STARSHIP_CONFIG` change in your shell setup as well.
-
-## Tested environment and known limits
-
-See [VALIDATION.md](VALIDATION.md) for Windows v3.3 checks and historical Mac v2 results.
-
-- Breakpoints use column count, not the final text width. Very long names,
-  Git states or mixed-language directories can still wrap.
-
-- The Swift language module still needs a local Swift file or package manifest.
-  See [SwiftUI and Xcode](#swiftui-and-xcode) for the separate framework badge.
-- A TS package with only `package.json` at the root, and no configured TS marker,
-  falls back to JS/Node. The theme does not inspect dependencies inside the JSON.
-- `.ts` is also used by some media files; extensions are hints, not content analysis.
-- A bare C# source directory can show the icon/name without an SDK version under
-  .NET's heuristic. SDK selection may inspect parent/repository `global.json`
-  files; this is native version resolution, not recursive language detection.
-- The three-language cap and overflow counter are deliberately unimplemented.
-- Fonts, terminal cell widths, cold compiler startup, very large directories,
-  network filesystems, and unusually structured projects can change behavior.
-- A user reported slower prompt rendering in OneDrive project folders; the cause
-  was not isolated with an identical local copy. Local JS/TS fixtures rendered
-  in roughly 16/18 ms. Sync-folder performance has not been validated.
-
-## Historical changes from v1 to v2
-
-- Preserved all non-language modules, their colors, spacing, and settings.
-- Preserved Swift/Rust/Java colors and version precision; added their missing icons.
-- Added Kotlin, C, C++, Python, JS, TS, Go, Ruby, Zig, C#, PHP, and Dart.
-- Added explicit detection rules and optional version groups for graceful failures.
-- Enabled the native C++ module, which Starship disables by default.
-- Added one documented TypeScript exception and publishable documentation/previews.
+On Windows append `.exe` to the last path. The release workflow builds Windows
+and Linux x64 and macOS x64/arm64 archives. Only pushing a matching version tag
+publishes a release. See [validation notes](VALIDATION.md) for platform coverage.
 
 ## License and references
 

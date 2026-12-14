@@ -1,0 +1,23 @@
+{
+  "name": "Moonlit Midnight",
+  "background": "#070A12",
+  "foreground": "#CDD7F5",
+  "cursorColor": "#90E8DB",
+  "selectionBackground": "#253653",
+  "black": "#22293D",
+  "red": "#FF8096",
+  "green": "#87DBAF",
+  "yellow": "#EDC486",
+  "blue": "#8FAAFF",
+  "magenta": "#C6A4FF",
+  "cyan": "#6DDCCF",
+  "white": "#CDD7F5",
+  "brightBlack": "#7482A6",
+  "brightRed": "#FF9DB4",
+  "brightGreen": "#ADFFD0",
+  "brightYellow": "#FFE0A8",
+  "brightBlue": "#A9C7FF",
+  "brightMagenta": "#DCC5FF",
+  "brightCyan": "#90E8DB",
+  "brightWhite": "#F6FAFF"
+}

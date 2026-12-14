@@ -1,0 +1,270 @@
+# ==========================================
+# Moonlit Studio v4.0 · Moonlit Midnight
+# A quiet, moonlit Starship theme
+# ==========================================
+
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+command_timeout = 3000 # Preserve v1's allowance for Swift / Xcode startup.
+
+# Keep the input line free even when the context line wraps.
+format = """
+[╭─](fg:#62749C) ${shell}($username$hostname )$directory$git_branch$git_status$git_state$fill${custom.moonlit}$swift$rust$java$kotlin$c$cpp$python$nodejs${custom.typescript}$golang$ruby$zig$dotnet$php$dart$cmd_duration$time
+[╰─](fg:#62749C) $character"""
+
+[fill]
+symbol = " "
+
+[shell]
+disabled = false
+style = "fg:#C6A4FF"
+format = "[$indicator]($style) "
+powershell_indicator = "󰨊"
+bash_indicator = ""
+fish_indicator = ""
+zsh_indicator = ""
+unknown_indicator = ""
+
+# Starship checks the effective UID or Windows process token, not the account name.
+[username]
+show_always = false
+format = "[$user]($style)"
+style_user = "fg:#6DDCCF"
+style_root = "bold fg:#FF8096"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname]($style)"
+style = "fg:#6DDCCF"
+
+# ------------------------------------------
+# Directory
+# ------------------------------------------
+
+[directory]
+use_os_path_sep = false
+style = "bold fg:#90E8DB"
+format = "[$path]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+# ------------------------------------------
+# Git
+# ------------------------------------------
+
+[git_branch]
+symbol = " "
+style = "fg:#C6A4FF"
+format = " [${symbol}${branch}]($style)"
+truncation_length = 22
+truncation_symbol = "…"
+
+[git_status]
+style = "fg:#EDC486"
+format = "([ $all_status$ahead_behind]($style))"
+
+conflicted = "[=${count}](bold fg:#FF8096)"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕"
+untracked = "?${count}"
+modified = "!${count}"
+staged = "+${count}"
+deleted = "×${count}"
+stashed = "≡"
+
+[git_state]
+style = "bold fg:#FF8096"
+format = " [$state( $progress_current/$progress_total)]($style)"
+
+# ------------------------------------------
+# Languages
+# ------------------------------------------
+
+[swift]
+symbol = "" # nf-dev-swift, U+E755
+style = "fg:#FFAE86"
+format = " [$symbol]($style) [Swift](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["swift"]
+detect_files = ["Package.swift"]
+detect_folders = []
+
+[rust]
+symbol = "" # nf-dev-rust, U+E7A8
+style = "fg:#EDC486"
+format = " [$symbol]($style) [Rust](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["rs"]
+detect_files = ["Cargo.toml"]
+detect_folders = []
+
+[java]
+symbol = "" # nf-dev-java, U+E738
+style = "fg:#FF8096"
+format = " [$symbol]($style) [Java](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}"
+detect_extensions = ["java","class","jar","gradle"]
+detect_files = ["pom.xml",".java-version"]
+detect_folders = []
+# Keep Groovy Gradle detection from v1; Kotlin Gradle scripts use kotlin.
+
+[kotlin]
+symbol = "" # nf-custom-kotlin, U+E634
+style = "fg:#C6A4FF"
+format = " [$symbol]($style) [Kotlin](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["kt","kts"]
+detect_files = []
+detect_folders = []
+
+[c]
+symbol = "" # nf-custom-c, U+E61E
+style = "fg:#A9C7FF"
+format = " [$symbol]($style) [C](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["c"]
+detect_files = []
+detect_folders = []
+# Shared .h headers alone are ambiguous; require a .c source file.
+
+[cpp]
+symbol = "" # nf-dev-cplusplus, U+E7A3
+style = "fg:#8FAAFF"
+format = " [$symbol]($style) [C++](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["cpp","cc","cxx","c++","hpp","hh","hxx","h++","tcc"]
+detect_files = []
+detect_folders = []
+disabled = false # The native C++ module is disabled by default.
+
+[python]
+symbol = "" # nf-dev-python, U+E73C
+style = "fg:#FFE0A8"
+format = " [$symbol]($style) [Python](fg:#CDD7F5)( [$version](fg:#8C9BC3))( [· $virtualenv](fg:#6DDCCF))"
+version_format = "${major}.${minor}"
+detect_extensions = ["py","pyi","ipynb"]
+detect_files = [".python-version","Pipfile","__init__.py","pyproject.toml","requirements.txt","setup.py","tox.ini"]
+detect_folders = []
+detect_env_vars = [] # An active virtualenv alone must not trigger this module.
+
+[nodejs]
+symbol = "" # nf-dev-javascript, U+E781
+style = "fg:#EDC486"
+format = " [$symbol]($style) [JS](fg:#CDD7F5)( [·](fg:#62749C) [Node $version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["js","jsx","mjs","cjs","!ts","!tsx","!mts","!cts"]
+detect_files = ["package.json",".node-version",".nvmrc","!tsconfig.json","!tsconfig.build.json","!tsconfig.app.json","!tsconfig.node.json","!bunfig.toml","!bun.lock","!bun.lockb","!deno.json","!deno.jsonc","!deno.lock"]
+detect_folders = []
+# TS source/config markers suppress this JS fallback; version is Node.js.
+
+[golang]
+symbol = "" # nf-seti-go, U+E627
+style = "fg:#6DDCCF"
+format = " [$symbol]($style) [Go](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["go"]
+detect_files = ["go.mod","go.sum","go.work",".go-version"]
+detect_folders = []
+
+[ruby]
+symbol = "" # nf-dev-ruby, U+E739
+style = "fg:#FF9DB4"
+format = " [$symbol]($style) [Ruby](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["rb"]
+detect_files = ["Gemfile",".ruby-version"]
+detect_folders = []
+detect_variables = [] # Version-manager variables alone must not trigger it.
+
+[zig]
+symbol = "" # nf-seti-zig, U+E6A9
+style = "fg:#FFAE86"
+format = " [$symbol]($style) [Zig](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["zig"]
+detect_files = ["build.zig","build.zig.zon"]
+detect_folders = []
+
+[dotnet]
+symbol = "" # nf-dev-csharp, U+E7B2
+style = "fg:#DCC5FF"
+format = " [$symbol]($style) [C#](fg:#CDD7F5)( [·](fg:#62749C) [.NET $version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["cs","csx","csproj"]
+detect_files = []
+detect_folders = []
+heuristic = true # Version is the SDK version, not the C# language version.
+
+[php]
+symbol = "" # nf-dev-php, U+E73D
+style = "fg:#8FAAFF"
+format = " [$symbol]($style) [PHP](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["php"]
+detect_files = ["composer.json",".php-version"]
+detect_folders = []
+
+[dart]
+symbol = "" # nf-dev-dart, U+E798
+style = "fg:#6DDCCF"
+format = " [$symbol]($style) [Dart](fg:#CDD7F5)( [$version](fg:#8C9BC3))"
+version_format = "${major}.${minor}"
+detect_extensions = ["dart"]
+detect_files = ["pubspec.yaml","pubspec.yml","pubspec.lock"]
+detect_folders = []
+
+# Optional: enable after setting the absolute executable path (README step 7).
+[custom.moonlit]
+disabled = true
+shell = ["moonlit", "prompt", "--color", "--theme", "midnight"]
+command = "detect"
+format = "( $output)"
+detect_files = ["package.json", "pom.xml", "build.gradle", "build.gradle.kts", "requirements.txt", "pyproject.toml", "Cargo.toml", "pubspec.yaml", "pubspec.yml", "tauri.conf.json", "composer.json", "Gemfile", "go.mod", "Package.swift", "CMakeLists.txt", "project.godot", "project.config.json", "module.json5", "oh-package.json5", ".moonlit"]
+detect_extensions = ["swift", "csproj", "uproject", "pro"]
+detect_folders = ["Sources", "ProjectSettings", "Views", "App"]
+
+# Starship has no native TypeScript module:
+# current-directory detection + one Node version command, no script file.
+# The version belongs to Node.js, not the TypeScript compiler.
+[custom.typescript]
+description = "TypeScript files with the active Node.js runtime"
+symbol = "" # nf-dev-typescript, U+E8CA; matches the JS Devicons family.
+style = "fg:#90E8DB"
+format = " [$symbol]($style) [TS](fg:#CDD7F5)( [·](fg:#62749C) [Node $output](fg:#8C9BC3))"
+# Read a fixed expression from stdin without starting PowerShell or sh.
+shell = ["node", "-"]
+command = 'console.log(process.versions.node.split(".").slice(0, 2).join("."))'
+detect_extensions = ["ts", "tsx", "mts", "cts"]
+detect_files = ["tsconfig.json", "tsconfig.build.json", "tsconfig.app.json", "tsconfig.node.json"]
+detect_folders = []
+ignore_timeout = false
+unsafe_no_escape = false
+
+# ------------------------------------------
+# Command Duration
+# ------------------------------------------
+
+[cmd_duration]
+min_time = 2000
+style = "fg:#EDC486"
+format = "  [󰔟 $duration]($style)"
+
+# ------------------------------------------
+# Time
+# ------------------------------------------
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "fg:#879ABD"
+format = "  [ $time]($style)"
+
+# ------------------------------------------
+# Prompt Character
+# ------------------------------------------
+
+[character]
+success_symbol = "[❯](bold fg:#87DBAF)"
+error_symbol = "[❯](bold fg:#FF8096)"

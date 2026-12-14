@@ -1,0 +1,20 @@
+{
+  "night": {
+    "background":"#16181F", "foreground":"#C0CAF5", "cursor":"#7DCFFF", "selection":"#354166",
+    "muted":"#8B99BD", "line":"#69789F", "clock":"#8996B8", "orange":"#FF9E64",
+    "ansi":["#303747","#F7768E","#9ECE6A","#E0AF68","#7AA2F7","#BB9AF7","#7DD3CF","#C0CAF5",
+            "#7886AA","#FF98AA","#BCED91","#FFD28B","#98BDFF","#D2B5FF","#7DCFFF","#F1F4FF"]
+  },
+  "midnight": {
+    "background":"#070A12", "foreground":"#CDD7F5", "cursor":"#90E8DB", "selection":"#253653",
+    "muted":"#8C9BC3", "line":"#62749C", "clock":"#879ABD", "orange":"#FFAE86",
+    "ansi":["#22293D","#FF8096","#87DBAF","#EDC486","#8FAAFF","#C6A4FF","#6DDCCF","#CDD7F5",
+            "#7482A6","#FF9DB4","#ADFFD0","#FFE0A8","#A9C7FF","#DCC5FF","#90E8DB","#F6FAFF"]
+  },
+  "dawn": {
+    "background":"#F7F5F0", "foreground":"#303950", "cursor":"#075F83", "selection":"#CFDDF3",
+    "muted":"#59647B", "line":"#7A8193", "clock":"#636E85", "orange":"#A0440B",
+    "ansi":["#22283D","#AA2946","#326735","#865318","#285AA9","#7241AB","#066660","#5F687E",
+            "#70798D","#B02652","#13744E","#916008","#3D56B9","#8943B2","#075F83","#39455A"]
+  }
+}
