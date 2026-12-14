@@ -1,5 +1,5 @@
 # ==========================================
-# Moonlit Studio v3
+# Moonlit Studio v3.1
 # A quiet, moonlit Starship theme
 # ==========================================
 
@@ -10,7 +10,7 @@ command_timeout = 3000 # Preserve v1's allowance for Swift / Xcode startup.
 
 # Keep the input line free even when the context line wraps.
 format = """
-[╭─](fg:#606A92) $shell$directory$git_branch$git_status$git_state$fill$swift$rust$java$kotlin$c$cpp$python$nodejs${custom.typescript}$golang$ruby$zig$dotnet$php$dart$cmd_duration$time
+[╭─](fg:#606A92) ${shell}($username$hostname )$directory$git_branch$git_status$git_state$fill$swift$rust$java$kotlin$c$cpp$python$nodejs${custom.typescript}$golang$ruby$zig$dotnet$php$dart$cmd_duration$time
 [╰─](fg:#606A92) $character"""
 
 [fill]
@@ -24,6 +24,18 @@ powershell_indicator = "󰨊"
 bash_indicator = ""
 zsh_indicator = ""
 unknown_indicator = ""
+
+# Starship checks the effective UID or Windows process token, not the account name.
+[username]
+show_always = false
+format = "[$user]($style)"
+style_user = "fg:#7DD3CF"
+style_root = "bold fg:#F7768E"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname]($style)"
+style = "fg:#7DD3CF"
 
 # ------------------------------------------
 # Directory

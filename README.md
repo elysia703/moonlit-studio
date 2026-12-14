@@ -1,14 +1,13 @@
-# Moonlit Studio v3
+# Moonlit Studio v3.1
 
 A two-line [Starship](https://starship.rs/) prompt for PowerShell, Bash and Zsh.
 The left side shows your shell, path and Git state. Language versions, elapsed
 time and the clock align to the right. The input arrow turns coral on failure and green on success.
 
-![PowerShell, Bash with a merge conflict, and Zsh](assets/v3.png)
+![One TypeScript project at 92, 68 and 46 columns](assets/v3.1.png)
 
-Rendered from Starship output with JetBrains Mono Nerd Font Mono. The examples
-use demo paths, an actual Git conflict, and illustrative exit and duration inputs.
-The last row uses Zsh output mode on Windows, not a macOS screenshot.
+Rendered from Starship output at 92, 68 and 46 columns using JetBrains Mono
+Nerd Font Mono, a demo repository and an illustrative four-second command.
 
 ## Features
 
@@ -17,7 +16,10 @@ The last row uses Zsh output mode on Windows, not a macOS screenshot.
 - Multiple languages in the same directory, with conservative detection rules.
   **All matching languages can display; there is no three-language cap or `+N` counter.**
 - Git branch and status, abbreviated paths, local time, and durations from two seconds.
-- A single TOML file: no helper scripts or separate theme runtime to install.
+- SSH shows `user@host` on the remote machine when it runs this theme. Starship
+  highlights root or an elevated Windows identity in coral. Local sessions
+  normally hide identity; switching users can also reveal the username.
+- The standalone TOML keeps the full layout. Optional shell hooks adapt it to split panes.
 
 ## Requirements
 
@@ -35,7 +37,7 @@ version displays use Node.js. No toolchains are installed by this theme.
 ## Install
 
 Download and extract the project, then open a shell in the `moonlit-studio` folder.
-If Starship is already working, skip the installation and shell setup steps.
+If Starship already works, skip steps 1 and 3.
 
 ### 1. Install Starship
 
@@ -149,6 +151,35 @@ fi
 
 Keep the printed backup filename. Start a new terminal session after installation.
 If you set `STARSHIP_CONFIG` elsewhere, ensure it points to the installed file.
+
+### 6. Optional: adapt to terminal width
+
+| Columns | Path | Right side |
+| --- | --- | --- |
+| 90+ | Up to 3 components | Languages, duration and clock |
+| 64–89 | Up to 2 | Languages only |
+| Below 64 | Last component | Hidden; skips version lookups |
+
+Shell, identity, Git status and the input arrow remain in all three layouts.
+The layout updates on the next prompt after a resize, not while typing.
+
+After step 5, run `python3 adaptive/build.py` (Windows: `python adaptive/build.py`)
+from the repository. Python 3.8+ is only needed to build the two variants.
+The command reads `~/.config/starship.toml` and writes the layouts and hooks
+under `~/.config/moonlit/`. Re-run it after editing the main TOML.
+For another config directory, pass it as the only argument and adjust the paths below.
+
+Add the relevant line **after** Starship initialization and open a new tab:
+
+| Shell | Startup file | Line |
+| --- | --- | --- |
+| PowerShell 7 | `$PROFILE` | `. "$HOME/.config/moonlit/width.ps1"` |
+| Bash / Git Bash | `~/.bashrc` | `. "$HOME/.config/moonlit/width.sh"` |
+| Zsh | `~/.zshrc` | `. "$HOME/.config/moonlit/width.sh"` |
+
+The hook selects a file via `STARSHIP_CONFIG` without starting a process per
+prompt. An unrelated config override or an existing PowerShell/Bash Starship
+pre-command hook takes precedence. Without a usable width the full layout wins.
 
 ## Supported languages
 
@@ -284,6 +315,8 @@ combined `JS/TS · Node` label. This trades separate TS presentation for simplic
 
 ## Restore your previous configuration
 
+If you enabled adaptive layouts, remove the line from step 6 first.
+
 In PowerShell, use `Copy-Item $backup $target` in the same session. In Bash or Zsh, use the backup filename printed during installation. Substitute its timestamp:
 
 ```sh
@@ -299,9 +332,8 @@ defaults. Restore any `STARSHIP_CONFIG` change in your shell setup as well.
 
 See [VALIDATION.md](VALIDATION.md) for Windows v3 checks and historical Mac v2 results.
 
-- The blank gap shrinks as space runs out. Long branches, paths and mixed-language
-  directories can still wrap. For a compact layout, remove `$time` from the top
-  format and reduce the directory's `truncation_length` to 2.
+- Breakpoints use column count, not the final text width. Very long names,
+  Git states or mixed-language directories can still wrap.
 
 - An Xcode project root containing only an `.xcodeproj` or `.xcworkspace` folder
   is not a Swift trigger. Enter a source directory or a Swift package root.

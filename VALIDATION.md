@@ -1,5 +1,17 @@
 # Validation record
 
+## v3.1 · Windows · Starship 1.28.0
+
+- Checked startup with the installed PowerShell 7 and Git Bash profiles. Tested
+  90 → 89 → 64 → 63 → 90 columns using the PowerShell hook's width parameter
+  and Bash's `COLUMNS`. Verified restoration of the full layout. These are
+  injected widths, not a graphical window resize test.
+- Rendered a dirty TypeScript project at 92, 68 and 46 columns. Compact mode
+  kept Git and omitted the TS module from `starship timings`.
+- Simulated SSH using `SSH_CONNECTION` in all layouts. Checked local identity
+  suppression and the error arrow. No live SSH connection, elevated process,
+  Unix root session or macOS Zsh startup was tested.
+
 ## v3 · Windows · Starship 1.28.0
 
 - Initialized PowerShell 7 and Git Bash using Starship and rendered a TS fixture
