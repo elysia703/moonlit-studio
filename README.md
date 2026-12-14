@@ -1,18 +1,14 @@
-# Moonlit Studio v2
+# Moonlit Studio v3
 
-A quiet, two-line [Starship](https://starship.rs/) prompt for a moonlit workspace.
+A two-line [Starship](https://starship.rs/) prompt for PowerShell, Bash and Zsh.
+The left side shows your shell, path and Git state. Language versions, elapsed
+time and the clock align to the right. The input arrow turns coral on failure and green on success.
 
-Moonlit Studio keeps its original layout and colors: an ice-blue directory,
-lavender Git branch, warm Git status markers, and a green or coral prompt arrow.
-Version 2 adds language-specific Nerd Font icons and support for 15 common
-languages without changing the visual identity of v1.
+![PowerShell, Bash with a merge conflict, and Zsh](assets/v3.png)
 
-![Moonlit Studio preview](assets/preview.png)
-
-The previews are rendered from actual Starship output using JetBrains Mono Nerd
-Font Mono. They use anonymous demo paths and real installed Swift, Rust, and Java
-versions; the JS/TS preview shows an installed Node.js version. Exit status and command duration are illustrative inputs supplied to
-Starship. These are rendered previews, not Terminal.app screenshots.
+Rendered from Starship output with JetBrains Mono Nerd Font Mono. The examples
+use demo paths, an actual Git conflict, and illustrative exit and duration inputs.
+The last row uses Zsh output mode on Windows, not a macOS screenshot.
 
 ## Features
 
@@ -23,18 +19,11 @@ Starship. These are rendered previews, not Terminal.app screenshots.
 - Git branch and status, abbreviated paths, local time, and durations from two seconds.
 - A single TOML file: no helper scripts or separate theme runtime to install.
 
-| Swift | Rust | Mixed languages |
-| --- | --- | --- |
-| ![Swift](assets/swift.png) | ![Rust](assets/rust.png) | ![Mixed languages](assets/mixed.png) |
-
-JS and TS use matching Devicons and keep their own colors:
-
-![JavaScript and TypeScript](assets/web.png)
-
 ## Requirements
 
-- A recent Starship release. This configuration was verified with **1.26.0**.
-- Zsh and a terminal with true-color support. macOS Terminal.app is the intended setup.
+- A recent Starship release (Windows tested with **1.28.0**).
+- A true-color terminal using PowerShell 7, Git Bash, Bash or Zsh.
+
 - A patched Nerd Font installed **and selected in the terminal**; Nerd Fonts **3.5.1**
   is the tested baseline for the matching JS/TS Devicons.
 - The relevant compiler or runtime on `PATH` when you want its version displayed.
@@ -75,7 +64,22 @@ icons differently; update the font if a glyph is missing. The terminal backgroun
 belongs to your terminal profile, not this TOML. Keep your existing dark-blue
 profile; the preview uses `#1A1B26` as an illustrative background.
 
-### 3. Initialize Zsh
+### 3. Initialize your shell
+
+**PowerShell 7:** add this once to your PowerShell 7 `$PROFILE`:
+
+```powershell
+Invoke-Expression (&starship init powershell)
+```
+
+**Git Bash / Bash:** add this once to `~/.bashrc`. In a login shell, make
+sure your login profile sources that file.
+
+```bash
+eval "$(starship init bash)"
+```
+
+**Zsh:**
 
 If using Oh My Zsh, put this after the line that loads Oh My Zsh in `~/.zshrc`:
 
@@ -89,7 +93,18 @@ your existing setup.
 
 ### 4. Try the theme before replacing anything
 
-From the extracted project folder:
+In PowerShell, from the project directory, run this in a fresh tab.
+Close the tab to discard the override.
+
+```powershell
+$env:STARSHIP_CONFIG = (Resolve-Path ./starship.toml).Path
+starship prompt
+```
+
+In Git Bash with a Windows Starship executable, use
+`export STARSHIP_CONFIG="$(cygpath -w "$PWD/starship.toml")"` in a fresh tab.
+
+In Zsh, from the project directory:
 
 ```sh
 STARSHIP_CONFIG="$PWD/starship.toml" starship prompt
@@ -104,6 +119,21 @@ assignment inside your shell startup files can override this temporary selection
 
 These commands target Starship's default configuration location. If you already
 use a custom `STARSHIP_CONFIG` path, back up and update that file instead.
+
+PowerShell (stop if the backup fails):
+
+```powershell
+$target = "$HOME/.config/starship.toml"
+New-Item -ItemType Directory -Force "$HOME/.config" -ErrorAction Stop | Out-Null
+if (Test-Path $target) {
+    $backup = "$target.backup-$(Get-Date -Format yyyyMMdd-HHmmssfff)"
+    Copy-Item $target $backup -ErrorAction Stop
+    Write-Host "Backup: $backup"
+}
+Copy-Item ./starship.toml $target -ErrorAction Stop
+```
+
+Bash / Zsh:
 
 ```sh
 mkdir -p "$HOME/.config"
@@ -144,8 +174,7 @@ Version displays usually use `major.minor`, while Java keeps v1's major-only for
 | Dart | `` · `nf-dev-dart` · U+E798 | `#66C7E6` | Dart SDK |
 
 JS and TS do **not** show ECMAScript or TypeScript compiler versions. C# shows the
-.NET SDK version, not a C# language specification version. The TypeScript command
-returns Node's full `vX.Y.Z` output; the native JS module uses `X.Y`.
+.NET SDK version, not a C# language specification version. Both Node labels use `major.minor`.
 
 ## How detection works
 
@@ -191,8 +220,9 @@ Known project files can identify a language even when its sources are in a subfo
 Starship has a native `nodejs` module, but no separate native JS or TS language
 module. Moonlit Studio uses `nodejs` for JavaScript and one small
 `custom.typescript` block for TypeScript. That block uses Starship's directory
-matching and executes **only `node --version`** in non-interactive `sh`.
-There is no external script, recursive search, `npx`, or `tsc` invocation.
+matching and sends a fixed expression to `node -` over stdin to read the runtime
+version. No intermediate shell, project script, package manager or compiler is
+needed. With no Node on PATH, the TS label can still appear without a version.
 
 ### Multiple languages
 
@@ -216,16 +246,8 @@ heuristic. There is no added theme-wide process or language-counting script.
 When version lookup is unavailable, the formats can retain the icon and language
 name without a version. Native module behavior may vary by toolchain.
 
-An intentionally slow Swift executable stopped after about **3.01 seconds** in
-the timeout test; its name/icon remained and the prompt continued rendering.
-Swift's real startup can still be slow on another machine. Raising a timeout
-allows more waiting; it does not make a compiler start faster.
-
-Warm end-to-end timings on the tested machine were about **5.68 ms** for a plain
-directory, **94.12 ms** for Swift, and **98.88 ms** for Swift/Rust/Java together.
-The corresponding v1 medians were **5.43**, **93.49**, and **98.42 ms**.
-These small local samples are observations, not performance guarantees. See
-[validation details](VALIDATION.md).
+See [validation details](VALIDATION.md) for the local before/after comparison.
+Run `starship timings` inside a project to measure your environment.
 
 ## Customize
 
@@ -262,7 +284,7 @@ combined `JS/TS · Node` label. This trades separate TS presentation for simplic
 
 ## Restore your previous configuration
 
-Use the backup filename printed during installation. Substitute its timestamp:
+In PowerShell, use `Copy-Item $backup $target` in the same session. In Bash or Zsh, use the backup filename printed during installation. Substitute its timestamp:
 
 ```sh
 cp "$HOME/.config/starship.toml.backup-YYYYMMDD-HHMMSS" "$HOME/.config/starship.toml"
@@ -275,22 +297,12 @@ defaults. Restore any `STARSHIP_CONFIG` change in your shell setup as well.
 
 ## Tested environment and known limits
 
-Validated on **macOS 27.2, Apple Silicon, Starship 1.26.0, Zsh 5.9**, with
-JetBrains Mono Nerd Font Mono 3.5.1. CLI rendering, Zsh initialization syntax,
-directory behavior, Git clean/dirty/staged/ahead states, status colors, durations,
-time, and language fixtures were checked. The detailed results are in
-[VALIDATION.md](VALIDATION.md).
+See [VALIDATION.md](VALIDATION.md) for Windows v3 checks and historical Mac v2 results.
 
-Real installed versions were checked for Swift, Rust, Java, C, C++, Python,
-JavaScript/TypeScript via Node, and Ruby. Kotlin, Go, Zig, .NET, PHP, and Dart
-were checked using **simulated command output**, not installed SDKs.
+- The blank gap shrinks as space runs out. Long branches, paths and mixed-language
+  directories can still wrap. For a compact layout, remove `$time` from the top
+  format and reduce the directory's `truncation_length` to 2.
 
-Known limits:
-
-- Basic Terminal.app rendering was also checked in a user-supplied screenshot:
-  icons, version labels, language detection, and JS/TS suppression were visible.
-  Comprehensive Oh My Zsh plugin interactions and other platforms remain untested.
-  No default terminal configuration was replaced.
 - An Xcode project root containing only an `.xcodeproj` or `.xcworkspace` folder
   is not a Swift trigger. Enter a source directory or a Swift package root.
 - A TS package with only `package.json` at the root, and no configured TS marker,
@@ -306,7 +318,7 @@ Known limits:
   was not isolated with an identical local copy. Local JS/TS fixtures rendered
   in roughly 16/18 ms. Sync-folder performance has not been validated.
 
-## Changes from v1
+## Historical changes from v1 to v2
 
 - Preserved all non-language modules, their colors, spacing, and settings.
 - Preserved Swift/Rust/Java colors and version precision; added their missing icons.

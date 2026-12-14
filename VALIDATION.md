@@ -1,5 +1,20 @@
 # Validation record
 
+## v3 · Windows · Starship 1.28.0
+
+- Initialized PowerShell 7 and Git Bash using Starship and rendered a TS fixture
+  in each. Zsh was checked in Starship output mode only, not on macOS.
+- Rendered 64- and 80-column samples with JetBrains Mono Nerd Font Mono.
+  The fixtures fit in two rows; arbitrary mixed projects may wrap.
+- Checked JS, TS with package.json (no duplicate JS), TS without Node on PATH,
+  green and coral arrows without numeric exit codes, duration and a real merge conflict in a disposable repo.
+- Five alternating `starship timings` samples in the same TS directory, Node 24.16:
+  Windows v2 (local variant without forced sh) 566/523/536/510/517 ms;
+  v3 53/53/41/50/57 ms. Medians: 523 vs 53 ms for custom.typescript alone.
+  These are not whole-prompt timings or macOS measurements.
+
+## Historical v2 checks
+
 Validated on 2026-10-14. This record distinguishes actual toolchain checks,
 simulated version output, and behavior that has not been verified.
 
