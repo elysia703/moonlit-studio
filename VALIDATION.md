@@ -1,5 +1,21 @@
 # Validation record
 
+## v3.2 · Windows x64 · Starship 1.28.0
+
+- Run `cargo test --manifest-path cli/Cargo.toml --locked`. Five tests cover
+  framework priority, static declarations, cache transitions, and parity
+  between Starship triggers and CLI inputs.
+- Built the release binary with Rust 1.97.1 (Windows GNU). Verified React 19
+  and TypeScript in PowerShell 7, Spring Boot 4.1 and Java 25 in Git Bash.
+  A plain folder did not show the project module; an empty package manifest
+  produced no label. The screenshot uses a separate demo repository.
+- At 100/64/50 columns, the same React project showed the full badge with
+  Node, the badge and TS without Node, then no project or language module.
+- Five warm `starship timings` samples for `custom.moonlit` in a React project:
+  6, 8, 7, 7, 7 ms (median 7 ms). This includes CLI startup, not the whole prompt.
+- Zsh output mode was rendered on Windows. Native Unix builds, macOS and
+  interactive Zsh were not tested for this version.
+
 ## v3.1 · Windows · Starship 1.28.0
 
 - Checked startup with the installed PowerShell 7 and Git Bash profiles. Tested

@@ -1,13 +1,15 @@
-# Moonlit Studio v3.1
+# Moonlit Studio v3.2
 
 A two-line [Starship](https://starship.rs/) prompt for PowerShell, Bash and Zsh.
 The left side shows your shell, path and Git state. Language versions, elapsed
 time and the clock align to the right. The input arrow turns coral on failure and green on success.
 
-![One TypeScript project at 92, 68 and 46 columns](assets/v3.1.png)
+![React, Spring Boot and Next.js in three demo projects](assets/v3.2.png)
 
-Rendered from Starship output at 92, 68 and 46 columns using JetBrains Mono
-Nerd Font Mono, a demo repository and an illustrative four-second command.
+Rendered from Starship output at 92 columns using JetBrains Mono Nerd Font
+Mono. The preview enables the optional [project badge](#7-optional-project-badge).
+The framework declarations and command duration are examples; Node and Java
+versions come from the installed runtimes.
 
 ## Features
 
@@ -20,6 +22,7 @@ Nerd Font Mono, a demo repository and an illustrative four-second command.
   highlights root or an elevated Windows identity in coral. Local sessions
   normally hide identity; switching users can also reveal the username.
 - The standalone TOML keeps the full layout. Optional shell hooks adapt it to split panes.
+- The optional Rust CLI adds one framework or build tool next to the languages.
 
 ## Requirements
 
@@ -154,10 +157,12 @@ If you set `STARSHIP_CONFIG` elsewhere, ensure it points to the installed file.
 
 ### 6. Optional: adapt to terminal width
 
+![One TypeScript project at 92, 68 and 46 columns without the CLI](assets/v3.1.png)
+
 | Columns | Path | Right side |
 | --- | --- | --- |
-| 90+ | Up to 3 components | Languages, duration and clock |
-| 64–89 | Up to 2 | Languages only |
+| 90+ | Up to 3 components | Project if enabled, languages, duration and clock |
+| 64–89 | Up to 2 | Languages; enabling project badges replaces Node version detail with space for a badge |
 | Below 64 | Last component | Hidden; skips version lookups |
 
 Shell, identity, Git status and the input arrow remain in all three layouts.
@@ -180,6 +185,52 @@ Add the relevant line **after** Starship initialization and open a new tab:
 The hook selects a file via `STARSHIP_CONFIG` without starting a process per
 prompt. An unrelated config override or an existing PowerShell/Bash Starship
 pre-command hook takes precedence. Without a usable width the full layout wins.
+
+### 7. Optional: project badge
+
+The base theme works without Rust. To enable project detection, build with
+stable Rust 1.88+ from the repository root:
+
+```sh
+cargo install --path cli --locked
+moonlit --version
+```
+
+In the installed `starship.toml`, edit **only** the existing `[custom.moonlit]`
+section. Set `disabled = false` and replace the first item in `shell` with the
+absolute executable path. Keep the other lines. Use `(Get-Command moonlit).Source`
+in PowerShell or `command -v moonlit` on Unix to find the path.
+
+```toml
+shell = ["C:/Users/you/.cargo/bin/moonlit.exe", "prompt"]
+# macOS example: shell = ["/Users/you/.cargo/bin/moonlit", "prompt"]
+```
+
+Re-run step 6's build command if using adaptive layouts. Do not add another
+startup line. To turn badges off, set `disabled = true` and rebuild those layouts.
+
+Run `moonlit detect --verbose` in a project root to see the label and cache
+state. A blank label means no match. The CLI reads the **current directory**
+only, never runs project scripts and selects one badge:
+
+- Tauri or Flutter, then web/desktop dependencies in `package.json` (Tauri,
+  Electron, Next.js, Nuxt, Angular, Svelte, Vue, React). Next.js wins over
+  React, and Nuxt over Vue. Vite and package managers stay hidden.
+- Spring Boot in Maven or Gradle, then Django, FastAPI or Flask in
+  `requirements.txt`, PEP 621 or Poetry dependencies.
+- Maven, Gradle or Cargo as a fallback. A Kotlin Gradle build is also supported.
+
+Framework numbers come from **declared** versions, not installed packages.
+For example, `^19.3.1` shows React 19. Dynamic Gradle configuration, inherited
+properties and aliases may yield only a name or a build tool. Flutter and
+Gradle detection use static text markers. Symlinks and files over 1 MiB are skipped.
+
+Starship starts the CLI only for matching manifest names in wide or medium
+mode. It checks file names, sizes and modification times before reusing a
+cached label, including an empty match. Cache files live under
+`%LOCALAPPDATA%/moonlit` on Windows and `$XDG_CACHE_HOME/moonlit` or
+`~/.cache/moonlit` on Unix. A same-size edit that preserves the timestamp
+may require touching the manifest. An unwritable cache does not block detection.
 
 ## Supported languages
 
@@ -308,7 +359,7 @@ starship timings
 starship module swift
 ```
 
-To use entirely native modules, remove `${custom.typescript}` from `format` and
+For native modules only, leave the badge disabled, remove `${custom.typescript}` from `format` and
 the `[custom.typescript]` block. Then add `ts`, `tsx`, `mts`, and `cts` to
 `nodejs.detect_extensions`, remove the TS exclusions, and give that one module a
 combined `JS/TS · Node` label. This trades separate TS presentation for simplicity.
@@ -330,7 +381,7 @@ defaults. Restore any `STARSHIP_CONFIG` change in your shell setup as well.
 
 ## Tested environment and known limits
 
-See [VALIDATION.md](VALIDATION.md) for Windows v3 checks and historical Mac v2 results.
+See [VALIDATION.md](VALIDATION.md) for Windows v3.2 checks and historical Mac v2 results.
 
 - Breakpoints use column count, not the final text width. Very long names,
   Git states or mixed-language directories can still wrap.

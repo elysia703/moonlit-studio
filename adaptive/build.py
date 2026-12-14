@@ -13,6 +13,7 @@ def build(config_dir):
 
     medium = row.replace("$cmd_duration", "").replace("$time", "")
     compact = row.partition("$fill")[0] + "\n"
+    project_badge = "[custom.moonlit]\ndisabled = false" in source
     target = config_dir / "moonlit"
     target.mkdir(exist_ok=True)
     for name, first_line, depth, branch in (
@@ -26,6 +27,10 @@ def build(config_dir):
                 stanza = line.strip()
             if line == row:
                 line = first_line
+            elif (name == "medium" and project_badge
+                  and stanza in ("[nodejs]", "[custom.typescript]")
+                  and line.startswith("format = ") and "( [· Node " in line):
+                line = line.partition("( [· Node ")[0] + '"\n'
             elif line.startswith("truncation_length = ") and stanza in ("[directory]", "[git_branch]"):
                 limit = depth if stanza == "[directory]" else branch
                 line = f"truncation_length = {limit}\n"

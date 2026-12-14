@@ -1,5 +1,5 @@
 # ==========================================
-# Moonlit Studio v3.1
+# Moonlit Studio v3.2
 # A quiet, moonlit Starship theme
 # ==========================================
 
@@ -10,7 +10,7 @@ command_timeout = 3000 # Preserve v1's allowance for Swift / Xcode startup.
 
 # Keep the input line free even when the context line wraps.
 format = """
-[╭─](fg:#606A92) ${shell}($username$hostname )$directory$git_branch$git_status$git_state$fill$swift$rust$java$kotlin$c$cpp$python$nodejs${custom.typescript}$golang$ruby$zig$dotnet$php$dart$cmd_duration$time
+[╭─](fg:#606A92) ${shell}($username$hostname )$directory$git_branch$git_status$git_state$fill${custom.moonlit}$swift$rust$java$kotlin$c$cpp$python$nodejs${custom.typescript}$golang$ruby$zig$dotnet$php$dart$cmd_duration$time
 [╰─](fg:#606A92) $character"""
 
 [fill]
@@ -214,7 +214,16 @@ detect_extensions = ["dart"]
 detect_files = ["pubspec.yaml","pubspec.yml","pubspec.lock"]
 detect_folders = []
 
-# Starship has no native TypeScript module. This is the only custom module:
+# Optional: enable after setting the absolute executable path (README step 7).
+[custom.moonlit]
+disabled = true
+shell = ["moonlit", "prompt"]
+command = "detect"
+format = "( [$output]($style))"
+style = "fg:#7DD3CF"
+detect_files = ["package.json", "pom.xml", "build.gradle", "build.gradle.kts", "requirements.txt", "pyproject.toml", "Cargo.toml", "pubspec.yaml", "pubspec.yml", "tauri.conf.json"]
+
+# Starship has no native TypeScript module:
 # current-directory detection + one Node version command, no script file.
 # The version belongs to Node.js, not the TypeScript compiler.
 [custom.typescript]
